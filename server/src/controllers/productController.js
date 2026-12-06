@@ -195,7 +195,7 @@ export async function fetchHomeFeedPayload() {
     await Promise.all([
       Category.find({ isActive: true }).sort({ displayOrder: 1, name: 1 }).lean(),
       Product.aggregate([
-        { $match: { isActive: true } },
+        { $match: { isActive: true, category: { $ne: null } } },
         { $group: { _id: '$category', count: { $sum: 1 } } }
       ]),
       Product.find({ isActive: true, $or: [{ isBestSeller: true }, { soldCount: { $gte: 250 } }] })
@@ -242,7 +242,7 @@ export async function fetchHomeFeedPayload() {
       ])
     ]);
 
-  const countMap = new Map(catCounts.map((c) => [c._id.toString(), c.count]));
+  const countMap = new Map(catCounts.filter((c) => c?._id).map((c) => [c._id.toString(), c.count]));
   const categories = categoriesRaw.map((cat) => ({
     ...cat,
     productCount: countMap.get(cat._id.toString()) || 0

@@ -1,11 +1,22 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
+function resolveApiBaseUrl() {
+  const raw = String(import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+  if (raw) {
+    return raw.endsWith('/api/v1') ? raw : `${raw}/api/v1`;
+  }
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('onrender.com')) {
+    return 'https://adkart-api.onrender.com/api/v1';
+  }
+  return '/api/v1';
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
-  timeout: 30000,
+  timeout: 45000,
   headers: {
     'Content-Type': 'application/json'
   }

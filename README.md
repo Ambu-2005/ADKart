@@ -77,6 +77,34 @@ ADKart is an  full-stack MERN e-commerce marketplace featuring **30 shopping cat
 
 ---
 
+## Production Deployment (Render)
+
+- **Frontend URL:** `https://adkart-store.onrender.com`
+- **Backend URL:** `https://adkart-api.onrender.com` (API base: `https://adkart-api.onrender.com/api/v1`)
+
+### Backend Web Service (`server`)
+- **Root Directory:** `server`
+- **Build Command:** `npm install`
+- **Start Command:** `npm start` *(runs `node src/server.js` using Render's injected `PORT`)*
+- **Required Environment Variables:**
+  - `NODE_ENV=production`
+  - `MONGO_URI=<your MongoDB Atlas connection string>`
+  - `JWT_SECRET=<minimum 32-character random production secret>`
+  - `CLIENT_URL=https://adkart-store.onrender.com`
+  - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`
+  - `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `AI_CHAT_ENABLED=true`
+
+### Frontend Static Site (`client`)
+- **Root Directory:** `client`
+- **Build Command:** `npm install && npm run build`
+- **Publish Directory:** `dist`
+- **Rewrite Rule:** `/*` -> `/index.html` *(Rewrite)*
+- **Required Environment Variables:**
+  - `VITE_API_URL=https://adkart-api.onrender.com/api/v1`
+  - `VITE_RAZORPAY_KEY_ID=<your Razorpay key id>`
+
+---
+
 ## Documentation
 - [API Documentation](docs/API.md)
 - [Database Schemas](docs/SCHEMAS.md)

@@ -14,7 +14,7 @@ export function HomePage() {
   const { getLocalRecentlyViewed } = useRecentlyViewed();
 
   const [loading, setLoading] = useState(true);
-  const [dbWarning, setDbWarning] = useState(false);
+  const [catalogError, setCatalogError] = useState(null);
   const [categories, setCategories] = useState([]);
   const [bestSellers, setBestSellers] = useState([]);
   const [todaysDeals, setTodaysDeals] = useState([]);
@@ -25,17 +25,37 @@ export function HomePage() {
 
   const loadHomepage = async () => {
     setLoading(true);
-    setDbWarning(false);
+    setCatalogError(null);
     try {
       const feed = await productApi.homeFeed();
+      if (!feed || !Array.isArray(feed.categories)) {
+        throw new Error('Unexpected response from catalog API.');
+      }
       setCategories(feed.categories || []);
       setBestSellers(feed.bestSellers || []);
       setTodaysDeals(feed.todaysDeals || []);
       setNewArrivals(feed.newArrivals || []);
       setRecommended(feed.recommended || []);
       setPopularBrands(feed.popularBrands || []);
-    } catch {
-      setDbWarning(true);
+    } catch (err) {
+      const serverMsg = err?.response?.data?.message;
+      const isTimeout = err?.code === 'ECONNABORTED' || /timeout/i.test(err?.message || '');
+      const isCorsOrNetwork = !err?.response && err?.message === 'Network Error';
+
+      setCatalogError({
+        title: isCorsOrNetwork
+          ? 'Unable to connect to ADKart Catalog API'
+          : isTimeout
+          ? 'Catalog service is waking up or timed out'
+          : 'Catalog service unavailable',
+        detail:
+          serverMsg ||
+          (isCorsOrNetwork
+            ? 'Network or CORS restriction blocked the API request. Verify CLIENT_URL on the backend and VITE_API_URL on the frontend.'
+            : isTimeout
+            ? 'The backend service or MongoDB Atlas connection took too long to respond. Click Retry to reconnect.'
+            : err?.message || 'Unable to load categories and products right now.')
+      });
     } finally {
       setLoading(false);
     }
@@ -75,18 +95,14 @@ export function HomePage() {
 
       {loading ? (
         <Loader label="Loading ADKart 30-department marketplace..." />
-      ) : dbWarning ? (
+      ) : catalogError ? (
         <div className="max-w-4xl mx-auto px-4 mt-8">
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-amber-900">
             <div className="flex items-start gap-3">
               <AlertCircle className="shrink-0 mt-0.5 text-amber-600" size={20} />
               <div className="text-sm space-y-1">
-                <p className="font-bold">Catalog service is reconnecting to MongoDB Atlas</p>
-                <p>
-                  The database connection experienced a temporary timeout. Click retry, or verify{' '}
-                  <code className="bg-amber-100 px-1.5 py-0.5 rounded">MONGO_URI</code> in{' '}
-                  <code className="bg-amber-100 px-1.5 py-0.5 rounded">server/.env</code>.
-                </p>
+                <p className="font-bold">{catalogError.title}</p>
+                <p>{catalogError.detail}</p>
               </div>
             </div>
             <button

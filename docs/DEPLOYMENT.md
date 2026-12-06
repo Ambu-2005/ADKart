@@ -38,12 +38,12 @@ npm --prefix client run build
 - Root directory: `server`
 - Build command: `npm install`
 - Start command: `npm start`
-- Required env vars: `NODE_ENV=production`, `PORT`, `MONGO_URI`, `JWT_SECRET` (min 32 random chars), `CLIENT_URL` (your deployed frontend HTTPS origin), `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.8-flash`, `AI_CHAT_ENABLED=true`, `AI_MAX_HISTORY=12`, `AI_REQUEST_TIMEOUT_MS=30000`.
+- Required env vars: `NODE_ENV=production`, `PORT=5000`, `MONGO_URI`, `JWT_SECRET` (min 32 random chars), `CLIENT_URL=https://adkart-store.onrender.com` (comma-separated if multiple HTTPS origins, no trailing slash needed), `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `AI_CHAT_ENABLED=true`, `AI_MAX_HISTORY=12`, `AI_REQUEST_TIMEOUT_MS=30000`.
 - Note on Voice Shopping: Browser `SpeechRecognition` requires HTTPS (or `http://localhost` during local development) and user microphone permission.
 
-### Frontend (Vercel / Netlify / Cloudflare Pages)
+### Frontend (Render Static Site / Vercel / Netlify / Cloudflare Pages)
 - Root directory: `client`
-- Build command: `npm run build`
-- Output directory: `dist`
-- Required env vars: `VITE_API_URL=https://<your-api-domain>/api/v1`, `VITE_RAZORPAY_KEY_ID=rzp_test_...`
+- Build command: `npm install && npm run build`
+- Publish / Output directory: `dist`
+- Required env vars: `VITE_API_URL=https://adkart-api.onrender.com/api/v1`, `VITE_RAZORPAY_KEY_ID=rzp_test_...`
 - Ensure SPA fallback rewrites (`/* -> /index.html`) are enabled on your host.

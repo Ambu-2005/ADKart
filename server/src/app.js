@@ -6,6 +6,7 @@ import morgan from 'morgan';
 import { env } from './config/env.js';
 import { getDbState } from './config/db.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
+import { AppError } from './utils/AppError.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
@@ -23,18 +24,31 @@ export function createApp() {
   const app = express();
 
   app.set('trust proxy', 1);
-  app.use(helmet());
   app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin || env.clientOrigins.includes(origin)) {
-          return callback(null, true);
-        }
-        return callback(new Error('Origin not allowed by CORS'));
-      },
-      credentials: true
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' }
     })
   );
+
+  const corsMiddleware = cors({
+    origin(origin, callback) {
+      if (!origin) {
+        return callback(null, true);
+      }
+      const normalized = String(origin).trim().replace(/\/+$/, '');
+      if (env.clientOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      return callback(new AppError(`Origin not allowed by CORS: ${normalized}`, 403));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    optionsSuccessStatus: 204
+  });
+
+  app.use(corsMiddleware);
+  app.options('*', corsMiddleware);
 
   if (env.nodeEnv !== 'test') {
     app.use(morgan('dev'));

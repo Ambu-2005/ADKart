@@ -17,18 +17,20 @@ export async function fetchCategoriesList({ includeCounts = true, featured = '',
 
     const [catCounts, subCounts] = await Promise.all([
       Product.aggregate([
-        { $match: { isActive: true } },
+        { $match: { isActive: true, category: { $ne: null } } },
         { $group: { _id: '$category', count: { $sum: 1 } } }
       ]),
       Product.aggregate([
-        { $match: { isActive: true, subcategory: { $ne: '' } } },
+        { $match: { isActive: true, category: { $ne: null }, subcategory: { $ne: '' } } },
         { $group: { _id: { category: '$category', subcategory: '$subcategory' }, count: { $sum: 1 } } }
       ])
     ]);
 
-    const countMap = new Map(catCounts.map((c) => [c._id.toString(), c.count]));
+    const countMap = new Map(catCounts.filter((c) => c?._id).map((c) => [c._id.toString(), c.count]));
     const subCountMap = new Map(
-      subCounts.map((s) => [`${s._id.category.toString()}:${s._id.subcategory}`, s.count])
+      subCounts
+        .filter((s) => s?._id?.category)
+        .map((s) => [`${s._id.category.toString()}:${s._id.subcategory}`, s.count])
     );
 
     return categories.map((cat) => {

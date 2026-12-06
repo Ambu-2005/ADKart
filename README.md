@@ -6,7 +6,7 @@
 
 **Tagline:** *Everything You Need, Online.*
 
-ADKart is an Amazon- and Flipkart-inspired full-stack MERN e-commerce marketplace featuring **30 shopping categories**, an **AI Shopping Agent** powered by **Google Gemini (`@google/genai`)**, **7-language Indian multilingual & voice shopping**, verified Razorpay & COD checkout, real-time order tracking, and a role-protected Admin Console.
+ADKart is an  full-stack MERN e-commerce marketplace featuring **30 shopping categories**, an **AI Shopping Agent** powered by **Google Gemini (`@google/genai`)**, **7-language Indian multilingual & voice shopping**, verified Razorpay & COD checkout, real-time order tracking, and a role-protected Admin Console.
 
 ---
 

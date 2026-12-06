@@ -29,6 +29,7 @@ import { AdminOrdersPage } from './pages/admin/AdminOrdersPage.jsx';
 import { AdminCustomersPage } from './pages/admin/AdminCustomersPage.jsx';
 import { AdminAiAnalyticsPage } from './pages/admin/AdminAiAnalyticsPage.jsx';
 import { CadburyDairyMilkPage } from './pages/CadburyDairyMilkPage.jsx';
+import { ChocolatesPage } from './pages/ChocolatesPage.jsx';
 
 function NotFoundPage() {
   return (
@@ -52,6 +53,7 @@ export default function App() {
                 <Routes>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/categories" element={<CategoriesPage />} />
+                  <Route path="/category/chocolates-sweets" element={<ChocolatesPage />} />
                   <Route path="/category/:slug" element={<CategoryLandingPage />} />
                   <Route path="/collections/cadbury-dairy-milk" element={<CadburyDairyMilkPage />} />
                   <Route path="/cadbury-dairy-milk" element={<CadburyDairyMilkPage />} />

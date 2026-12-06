@@ -139,6 +139,7 @@ export const adminUpdateProduct = asyncHandler(async (req, res, next) => {
     'highlights',
     'specifications',
     'weightGrams',
+    'weightVariants',
     'ingredients',
     'allergens',
     'tags',

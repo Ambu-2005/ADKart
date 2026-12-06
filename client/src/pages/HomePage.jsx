@@ -254,6 +254,62 @@ export function HomePage() {
             </div>
           </section>
 
+          {/* Chocolate Collection Homepage Banner */}
+          <section
+            aria-label="Chocolates collection banner"
+            className="max-w-[1440px] mx-auto px-4 sm:px-6 mt-8"
+          >
+            <div className="rounded-3xl overflow-hidden bg-gradient-to-r from-[#240F08] via-[#4A2010] to-[#78350F] text-white p-6 sm:p-8 lg:p-10 shadow-lg border border-amber-500/20 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-7 space-y-3">
+                <span className="inline-block bg-amber-400 text-[#240F08] text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                  Chocolates & Sweets Collection
+                </span>
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
+                  Discover Your Chocolate Happiness
+                </h2>
+                <p className="text-xs sm:text-sm md:text-base text-amber-100 max-w-2xl leading-relaxed">
+                  From creamy Cadbury Silk to crunchy Ferrero Rocher, explore your favourite chocolates in one place.
+                </p>
+                <div className="pt-2 flex flex-wrap gap-3">
+                  <Link
+                    to="/category/chocolates-sweets"
+                    className="inline-flex items-center gap-2 bg-adkart-orange hover:bg-adkart-orange-hover text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition shadow"
+                  >
+                    Explore Chocolates <ArrowRight size={15} />
+                  </Link>
+                  <Link
+                    to="/category/chocolates-sweets?sort=popularity"
+                    className="inline-flex items-center gap-2 bg-white text-[#240F08] hover:bg-amber-50 font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition"
+                  >
+                    Shop Best Sellers
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3">
+                {[
+                  { src: '/images/chocolates/ferrero-rocher.jpg', alt: 'Ferrero Rocher' },
+                  { src: '/images/chocolates/silk-roasted-almond.jpg', alt: 'Cadbury Dairy Milk Silk Roasted Almond' },
+                  { src: '/images/chocolates/amul-dark-chocolate.jpg', alt: 'Amul Dark Chocolate' },
+                  { src: '/images/chocolates/hazelnut-brownie.jpg', alt: 'Hazelnut Brownie Chocolate' }
+                ].map((item) => (
+                  <Link
+                    key={item.src}
+                    to="/category/chocolates-sweets"
+                    className="aspect-[4/3] rounded-2xl bg-[#FFFBF5] p-1.5 shadow-md border border-amber-300/30 hover:scale-[1.03] transition overflow-hidden"
+                  >
+                    <img
+                      src={item.src}
+                      alt={item.alt}
+                      loading="lazy"
+                      className="w-full h-full object-contain rounded-xl"
+                    />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+
           {/* New Arrivals */}
           <ProductShelf
             title="New Arrivals"

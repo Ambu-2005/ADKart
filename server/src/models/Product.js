@@ -8,6 +8,17 @@ const productImageSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const weightVariantSchema = new mongoose.Schema(
+  {
+    label: { type: String, required: true, trim: true },
+    weightGrams: { type: Number, required: true, min: 1 },
+    price: { type: Number, required: true, min: 0 },
+    sellingPrice: { type: Number, required: true, min: 0 },
+    sku: { type: String, trim: true, default: '' }
+  },
+  { _id: false }
+);
+
 const productSchema = new mongoose.Schema(
   {
     title: {
@@ -104,6 +115,10 @@ const productSchema = new mongoose.Schema(
       min: [0, 'Weight cannot be negative'],
       default: null,
       index: true
+    },
+    weightVariants: {
+      type: [weightVariantSchema],
+      default: []
     },
     ingredients: {
       type: String,

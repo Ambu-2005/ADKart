@@ -395,6 +395,12 @@ export function Navbar() {
             Best Sellers
           </Link>
           <Link
+            to="/category/chocolates-sweets"
+            className="px-2.5 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-semibold whitespace-nowrap shrink-0 border border-amber-400/30"
+          >
+            Chocolates & Sweets
+          </Link>
+          <Link
             to="/collections/cadbury-dairy-milk"
             className="px-2.5 py-1 rounded-md bg-purple-900/70 hover:bg-purple-800 text-amber-200 font-semibold whitespace-nowrap shrink-0 border border-purple-400/30"
           >

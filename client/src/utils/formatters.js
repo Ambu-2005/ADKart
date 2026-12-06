@@ -18,6 +18,7 @@ export function getEstimatedDeliveryLabel(daysAhead = 2) {
 }
 
 export const CADBURY_FALLBACK_IMAGE = '/images/cadbury/cadbury-fallback.svg';
+export const CHOCOLATES_FALLBACK_IMAGE = '/images/chocolates/chocolate-fallback.jpg';
 export const GENERIC_FALLBACK_IMAGE = '/adkart-logo.png';
 
 export function getProductImage(product, index = 0) {
@@ -25,7 +26,7 @@ export function getProductImage(product, index = 0) {
     product?.images?.[index]?.url ||
     product?.images?.[0]?.url ||
     product?.image ||
-    CADBURY_FALLBACK_IMAGE
+    CHOCOLATES_FALLBACK_IMAGE
   );
 }
 
@@ -33,8 +34,12 @@ export function handleProductImageError(event, product) {
   const img = event?.currentTarget;
   if (!img || img.dataset.fallbackApplied === 'true') return;
   img.dataset.fallbackApplied = 'true';
-  const isCadbury = /cadbury|dairy\s*milk|chocolat/i.test(
-    `${product?.brand || ''} ${product?.title || ''} ${product?.subcategory || ''}`
-  );
-  img.src = isCadbury ? CADBURY_FALLBACK_IMAGE : GENERIC_FALLBACK_IMAGE;
+  const haystack = `${product?.brand || ''} ${product?.title || ''} ${product?.subcategory || ''}`;
+  if (/dairy\s*milk/i.test(haystack) && product?.subcategory === 'dairy-milk') {
+    img.src = CADBURY_FALLBACK_IMAGE;
+  } else if (/chocolat|cadbury|ferrero|amul|kinder|kitkat|milkybar|snickers|galaxy|hershey|brownie/i.test(haystack)) {
+    img.src = CHOCOLATES_FALLBACK_IMAGE;
+  } else {
+    img.src = GENERIC_FALLBACK_IMAGE;
+  }
 }

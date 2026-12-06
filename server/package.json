@@ -9,6 +9,7 @@
     "start": "node src/server.js",
     "seed": "node src/seed/seedData.js",
     "seed:cadbury": "node src/seed/seedCadburyDairyMilk.js",
+    "seed:chocolates": "node src/seed/seedChocolates.js",
     "test": "node --test tests/**/*.test.js"
   },
   "dependencies": {

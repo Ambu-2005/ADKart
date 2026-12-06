@@ -37,6 +37,7 @@ export function ProductDetailPage() {
   const [reviews, setReviews] = useState([]);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
 
   const [reviewForm, setReviewForm] = useState({ rating: 5, title: '', comment: '' });
@@ -46,6 +47,7 @@ export function ProductDetailPage() {
     let active = true;
     setLoading(true);
     setSelectedImage(0);
+    setSelectedVariantIdx(0);
     setQuantity(1);
 
     productApi
@@ -88,8 +90,14 @@ export function ProductDetailPage() {
     );
   }
 
+  const variants = Array.isArray(product.weightVariants) ? product.weightVariants : [];
+  const activeVariant = variants[selectedVariantIdx] || null;
+  const displayMrp = activeVariant?.price ?? product.price;
   const sellingPrice =
-    product.sellingPrice ?? Math.round(product.price * (1 - (product.discountPercent || 0) / 100));
+    activeVariant?.sellingPrice ??
+    product.sellingPrice ??
+    Math.round(product.price * (1 - (product.discountPercent || 0) / 100));
+  const displayWeight = activeVariant?.weightGrams ?? product.weightGrams;
   const saved = isWishlisted(product._id);
   const outOfStock = (product.stock ?? 0) <= 0;
   const specEntries = product.specifications ? Object.entries(product.specifications) : [];
@@ -184,9 +192,9 @@ export function ProductDetailPage() {
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <RatingStars rating={product.ratingAverage || 4.3} reviewCount={product.reviewCount} size={16} />
               <span className="text-xs text-adkart-muted">SKU: {product.sku}</span>
-              {product.weightGrams > 0 && (
+              {displayWeight > 0 && (
                 <span className="text-xs font-bold text-purple-800 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full">
-                  Net Weight: {product.weightGrams}g
+                  Net Weight: {displayWeight}g
                 </span>
               )}
             </div>
@@ -203,12 +211,36 @@ export function ProductDetailPage() {
                 {formatINR(sellingPrice)}
               </span>
             </div>
-            {product.discountPercent > 0 && (
+            {product.discountPercent > 0 && displayMrp > sellingPrice && (
               <p className="text-xs text-adkart-muted">
-                M.R.P.: <span className="line-through">{formatINR(product.price)}</span> (Inclusive of all taxes)
+                M.R.P.: <span className="line-through">{formatINR(displayMrp)}</span> (Inclusive of all taxes)
               </p>
             )}
           </div>
+
+          {variants.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-adkart-navy">
+                Pack Size / Weight Variants
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {variants.map((v, idx) => (
+                  <button
+                    key={v.label}
+                    type="button"
+                    onClick={() => setSelectedVariantIdx(idx)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                      selectedVariantIdx === idx
+                        ? 'bg-adkart-navy text-white border-adkart-navy'
+                        : 'bg-slate-50 text-adkart-ink border-slate-200 hover:border-adkart-orange'
+                    }`}
+                  >
+                    {v.label} • {formatINR(v.sellingPrice)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <p className="text-sm text-adkart-ink leading-relaxed">{product.description}</p>
 

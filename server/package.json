@@ -8,6 +8,7 @@
     "dev": "node --watch-path=src src/server.js",
     "start": "node src/server.js",
     "seed": "node src/seed/seedData.js",
+    "seed:cadbury": "node src/seed/seedCadburyDairyMilk.js",
     "test": "node --test tests/**/*.test.js"
   },
   "dependencies": {

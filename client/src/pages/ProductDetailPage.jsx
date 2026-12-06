@@ -17,7 +17,7 @@ import { useLocationContext } from '../context/LocationContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useWishlist } from '../context/WishlistContext.jsx';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed.js';
-import { formatINR, getEstimatedDeliveryLabel, getProductImage } from '../utils/formatters.js';
+import { formatINR, getEstimatedDeliveryLabel, getProductImage, handleProductImageError } from '../utils/formatters.js';
 import { Loader } from '../components/common/Loader.jsx';
 import { RatingStars } from '../components/common/RatingStars.jsx';
 import { ProductCard } from '../components/common/ProductCard.jsx';
@@ -166,6 +166,7 @@ export function ProductDetailPage() {
             <img
               src={getProductImage(product, selectedImage)}
               alt={product.title}
+              onError={(e) => handleProductImageError(e, product)}
               className="w-full h-full object-cover"
             />
           </div>
@@ -180,9 +181,14 @@ export function ProductDetailPage() {
             <h1 className="text-xl sm:text-2xl font-extrabold text-adkart-navy mt-1 leading-snug">
               {product.title}
             </h1>
-            <div className="mt-2 flex items-center gap-3">
+            <div className="mt-2 flex flex-wrap items-center gap-3">
               <RatingStars rating={product.ratingAverage || 4.3} reviewCount={product.reviewCount} size={16} />
               <span className="text-xs text-adkart-muted">SKU: {product.sku}</span>
+              {product.weightGrams > 0 && (
+                <span className="text-xs font-bold text-purple-800 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full">
+                  Net Weight: {product.weightGrams}g
+                </span>
+              )}
             </div>
           </div>
 
@@ -216,6 +222,32 @@ export function ProductDetailPage() {
                   <li key={idx}>{item}</li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {(product.ingredients || product.allergens || product.tags?.length > 0) && (
+            <div className="pt-2 space-y-2.5 text-xs sm:text-sm">
+              {product.ingredients && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-adkart-navy">Ingredients</p>
+                  <p className="text-xs text-adkart-ink mt-1 leading-relaxed">{product.ingredients}</p>
+                </div>
+              )}
+              {product.allergens && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Allergen Information</p>
+                  <p className="text-xs text-amber-900 mt-1 leading-relaxed">{product.allergens}</p>
+                </div>
+              )}
+              {product.tags?.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {product.tags.map((t) => (
+                    <span key={t} className="text-[11px] bg-slate-100 text-adkart-muted px-2 py-0.5 rounded-full">
+                      #{t}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

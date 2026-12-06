@@ -138,6 +138,10 @@ export const adminUpdateProduct = asyncHandler(async (req, res, next) => {
     'sku',
     'highlights',
     'specifications',
+    'weightGrams',
+    'ingredients',
+    'allergens',
+    'tags',
     'isFeatured',
     'isTrending',
     'isBestSeller',
@@ -184,7 +188,7 @@ export const adminListCategories = asyncHandler(async (_req, res) => {
     Category.find().sort({ displayOrder: 1, name: 1 }).lean(),
     Product.aggregate([{ $group: { _id: '$category', count: { $sum: 1 } } }])
   ]);
-  const countMap = new Map(counts.map((c) => [c._id.toString(), c.count]));
+  const countMap = new Map(counts.filter((c) => c?._id).map((c) => [c._id.toString(), c.count]));
   const enriched = categories.map((cat) => ({
     ...cat,
     productCount: countMap.get(cat._id.toString()) || 0

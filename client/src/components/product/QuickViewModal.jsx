@@ -3,7 +3,7 @@ import { ExternalLink, Heart, ShoppingCart, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.jsx';
 import { useWishlist } from '../../context/WishlistContext.jsx';
-import { formatINR, getProductImage } from '../../utils/formatters.js';
+import { formatINR, getProductImage, handleProductImageError } from '../../utils/formatters.js';
 import { RatingStars } from '../common/RatingStars.jsx';
 
 export function QuickViewModal({ product, onClose }) {
@@ -41,6 +41,7 @@ export function QuickViewModal({ product, onClose }) {
               <img
                 src={getProductImage(product, selectedImage)}
                 alt={product.title}
+                onError={(e) => handleProductImageError(e, product)}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -67,6 +68,11 @@ export function QuickViewModal({ product, onClose }) {
               {product.subcategoryName && (
                 <span className="inline-block text-[11px] font-semibold bg-slate-100 text-adkart-navy px-2.5 py-0.5 rounded-full">
                   {product.subcategoryName}
+                </span>
+              )}
+              {product.weightGrams > 0 && (
+                <span className="inline-block ml-1.5 text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                  {product.weightGrams}g
                 </span>
               )}
               <h2 className="text-lg sm:text-xl font-extrabold text-adkart-navy leading-snug">

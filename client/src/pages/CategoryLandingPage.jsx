@@ -85,6 +85,14 @@ export function CategoryLandingPage() {
             >
               <Tag size={15} /> Deals in {category.name}
             </Link>
+            {category.slug === 'chocolates' && (
+              <Link
+                to="/collections/cadbury-dairy-milk"
+                className="inline-flex items-center gap-1.5 bg-[#4C1D95] hover:bg-[#3B0764] text-amber-200 font-bold px-4 py-2.5 rounded-xl text-sm border border-purple-300/30"
+              >
+                Cadbury Dairy Milk Collection <ArrowRight size={15} />
+              </Link>
+            )}
           </div>
         </div>
       </section>

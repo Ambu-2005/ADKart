@@ -28,6 +28,7 @@ import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage.jsx';
 import { AdminOrdersPage } from './pages/admin/AdminOrdersPage.jsx';
 import { AdminCustomersPage } from './pages/admin/AdminCustomersPage.jsx';
 import { AdminAiAnalyticsPage } from './pages/admin/AdminAiAnalyticsPage.jsx';
+import { CadburyDairyMilkPage } from './pages/CadburyDairyMilkPage.jsx';
 
 function NotFoundPage() {
   return (
@@ -52,6 +53,8 @@ export default function App() {
                   <Route path="/" element={<HomePage />} />
                   <Route path="/categories" element={<CategoriesPage />} />
                   <Route path="/category/:slug" element={<CategoryLandingPage />} />
+                  <Route path="/collections/cadbury-dairy-milk" element={<CadburyDairyMilkPage />} />
+                  <Route path="/cadbury-dairy-milk" element={<CadburyDairyMilkPage />} />
                   <Route path="/products" element={<ProductsPage />} />
                   <Route path="/product/:slug" element={<ProductDetailPage />} />
                   <Route path="/cart" element={<CartPage />} />

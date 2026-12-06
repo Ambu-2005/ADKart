@@ -99,6 +99,27 @@ const productSchema = new mongoose.Schema(
       of: String,
       default: {}
     },
+    weightGrams: {
+      type: Number,
+      min: [0, 'Weight cannot be negative'],
+      default: null,
+      index: true
+    },
+    ingredients: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    allergens: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    tags: {
+      type: [String],
+      default: [],
+      index: true
+    },
     ratingAverage: {
       type: Number,
       default: 0,
@@ -147,6 +168,10 @@ productSchema.virtual('featured').get(function getFeatured() {
 });
 productSchema.virtual('bestSeller').get(function getBestSeller() {
   return this.isBestSeller;
+});
+productSchema.virtual('availabilityStatus').get(function getAvailabilityStatus() {
+  if (this.isActive === false) return 'Unavailable';
+  return Number(this.stock || 0) > 0 ? 'In Stock' : 'Out of Stock';
 });
 
 productSchema.pre('validate', function computeSellingPrice(next) {

@@ -17,11 +17,24 @@ export function getEstimatedDeliveryLabel(daysAhead = 2) {
   });
 }
 
+export const CADBURY_FALLBACK_IMAGE = '/images/cadbury/cadbury-fallback.svg';
+export const GENERIC_FALLBACK_IMAGE = '/adkart-logo.png';
+
 export function getProductImage(product, index = 0) {
   return (
     product?.images?.[index]?.url ||
     product?.images?.[0]?.url ||
     product?.image ||
-    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80'
+    CADBURY_FALLBACK_IMAGE
   );
+}
+
+export function handleProductImageError(event, product) {
+  const img = event?.currentTarget;
+  if (!img || img.dataset.fallbackApplied === 'true') return;
+  img.dataset.fallbackApplied = 'true';
+  const isCadbury = /cadbury|dairy\s*milk|chocolat/i.test(
+    `${product?.brand || ''} ${product?.title || ''} ${product?.subcategory || ''}`
+  );
+  img.src = isCadbury ? CADBURY_FALLBACK_IMAGE : GENERIC_FALLBACK_IMAGE;
 }

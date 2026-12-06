@@ -3,7 +3,7 @@ import { Eye, Heart, ShoppingCart, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.jsx';
 import { useWishlist } from '../../context/WishlistContext.jsx';
-import { formatINR, getEstimatedDeliveryLabel, getProductImage } from '../../utils/formatters.js';
+import { formatINR, getEstimatedDeliveryLabel, getProductImage, handleProductImageError } from '../../utils/formatters.js';
 import { RatingStars } from './RatingStars.jsx';
 import { QuickViewModal } from '../product/QuickViewModal.jsx';
 
@@ -26,6 +26,7 @@ export function ProductCard({ product, compact = false }) {
               src={getProductImage(product)}
               alt={product.title}
               loading="lazy"
+              onError={(e) => handleProductImageError(e, product)}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
           </Link>
@@ -71,6 +72,11 @@ export function ProductCard({ product, compact = false }) {
               <p className="text-[11px] font-semibold uppercase tracking-wide text-adkart-muted truncate">
                 {product.brand}
               </p>
+              {product.weightGrams > 0 && !compact && (
+                <span className="text-[10px] font-bold text-purple-800 bg-purple-50 border border-purple-200 px-1.5 py-0.5 rounded shrink-0">
+                  {product.weightGrams}g
+                </span>
+              )}
               {product.subcategoryName && !compact && (
                 <span className="text-[10px] font-medium text-adkart-navy bg-slate-100 px-1.5 py-0.5 rounded truncate max-w-[110px]">
                   {product.subcategoryName}

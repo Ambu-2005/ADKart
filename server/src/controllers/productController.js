@@ -16,6 +16,9 @@ export const listProducts = asyncHandler(async (req, res) => {
     brand,
     minPrice,
     maxPrice,
+    weight,
+    minWeight,
+    maxWeight,
     minRating,
     minDiscount,
     specKey,
@@ -38,7 +41,8 @@ export const listProducts = asyncHandler(async (req, res) => {
       { title: safeRegex },
       { brand: safeRegex },
       { description: safeRegex },
-      { subcategoryName: safeRegex }
+      { subcategoryName: safeRegex },
+      { tags: safeRegex }
     ];
   }
 
@@ -73,10 +77,18 @@ export const listProducts = asyncHandler(async (req, res) => {
     filter.brand = new RegExp(`^${escapeRegex(brand.trim())}$`, 'i');
   }
 
-  if (minPrice !== undefined || maxPrice !== undefined) {
+  if ((minPrice !== undefined && minPrice !== '') || (maxPrice !== undefined && maxPrice !== '')) {
     filter.sellingPrice = {};
     if (minPrice !== undefined && minPrice !== '') filter.sellingPrice.$gte = Number(minPrice);
     if (maxPrice !== undefined && maxPrice !== '') filter.sellingPrice.$lte = Number(maxPrice);
+  }
+
+  if (weight !== undefined && weight !== '') {
+    filter.weightGrams = Number(weight);
+  } else if ((minWeight !== undefined && minWeight !== '') || (maxWeight !== undefined && maxWeight !== '')) {
+    filter.weightGrams = {};
+    if (minWeight !== undefined && minWeight !== '') filter.weightGrams.$gte = Number(minWeight);
+    if (maxWeight !== undefined && maxWeight !== '') filter.weightGrams.$lte = Number(maxWeight);
   }
 
   if (minRating !== undefined && minRating !== '') {
@@ -117,7 +129,7 @@ export const listProducts = asyncHandler(async (req, res) => {
 
   const facetScope = { isActive: true, ...(matchedCategoryId ? { category: matchedCategoryId } : {}) };
 
-  const [products, total, brands, specDocs] = await Promise.all([
+  const [products, total, brands, availableWeights, specDocs] = await Promise.all([
     Product.find(filter)
       .populate('category', 'name slug')
       .sort(sortBy)
@@ -126,6 +138,7 @@ export const listProducts = asyncHandler(async (req, res) => {
       .lean(),
     Product.countDocuments(filter),
     Product.distinct('brand', facetScope),
+    Product.distinct('weightGrams', { ...facetScope, weightGrams: { $ne: null } }),
     Product.find(facetScope).select('specifications').limit(40).lean()
   ]);
 
@@ -149,6 +162,7 @@ export const listProducts = asyncHandler(async (req, res) => {
     success: true,
     products,
     brands: brands.sort(),
+    availableWeights: availableWeights.filter((w) => typeof w === 'number').sort((a, b) => a - b),
     availableSpecs,
     pagination: {
       page: pageNum,

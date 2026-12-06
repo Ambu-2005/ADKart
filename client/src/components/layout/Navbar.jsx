@@ -394,6 +394,12 @@ export function Navbar() {
           >
             Best Sellers
           </Link>
+          <Link
+            to="/collections/cadbury-dairy-milk"
+            className="px-2.5 py-1 rounded-md bg-purple-900/70 hover:bg-purple-800 text-amber-200 font-semibold whitespace-nowrap shrink-0 border border-purple-400/30"
+          >
+            Chocolates › Cadbury › Dairy Milk
+          </Link>
           {categories.map((cat) => (
             <Link
               key={cat._id || cat.slug}

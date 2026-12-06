@@ -15,14 +15,19 @@ const EMPTY_FORM = {
   subcategory: '',
   price: '',
   discountPercent: 0,
+  weightGrams: '',
   stock: 10,
   description: '',
+  ingredients: '',
+  allergens: '',
+  tagsText: '',
   imageUrlsText: '',
   highlightsText: '',
   isFeatured: false,
   isTrending: false,
   isBestSeller: false,
-  isSpecialOffer: false
+  isSpecialOffer: false,
+  isActive: true
 };
 
 export function AdminProductsPage() {
@@ -82,14 +87,19 @@ export function AdminProductsPage() {
       subcategory: product.subcategory || '',
       price: product.price,
       discountPercent: product.discountPercent || 0,
+      weightGrams: product.weightGrams || '',
       stock: product.stock,
       description: product.description,
+      ingredients: product.ingredients || '',
+      allergens: product.allergens || '',
+      tagsText: (product.tags || []).join(', '),
       imageUrlsText: (product.images || []).map((i) => i.url).join('\n'),
       highlightsText: (product.highlights || []).join('\n'),
       isFeatured: Boolean(product.isFeatured),
       isTrending: Boolean(product.isTrending),
       isBestSeller: Boolean(product.isBestSeller),
-      isSpecialOffer: Boolean(product.isSpecialOffer)
+      isSpecialOffer: Boolean(product.isSpecialOffer),
+      isActive: product.isActive !== false
     });
     setModalOpen(true);
   };
@@ -118,8 +128,15 @@ export function AdminProductsPage() {
       subcategoryName: subObj?.name || '',
       price: Number(form.price),
       discountPercent: Number(form.discountPercent || 0),
+      weightGrams: form.weightGrams ? Number(form.weightGrams) : null,
       stock: Number(form.stock),
       description: form.description,
+      ingredients: form.ingredients || '',
+      allergens: form.allergens || '',
+      tags: form.tagsText
+        .split(',')
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean),
       images: imageList,
       highlights: form.highlightsText
         .split('\n')
@@ -128,7 +145,8 @@ export function AdminProductsPage() {
       isFeatured: form.isFeatured,
       isTrending: form.isTrending,
       isBestSeller: form.isBestSeller,
-      isSpecialOffer: form.isSpecialOffer
+      isSpecialOffer: form.isSpecialOffer,
+      isActive: Boolean(form.isActive)
     };
 
     try {
@@ -155,6 +173,17 @@ export function AdminProductsPage() {
       loadData(search);
     } catch {
       showToast('Stock update failed.', 'error');
+    }
+  };
+
+  const handleToggleActive = async (product) => {
+    try {
+      const nextActive = product.isActive === false;
+      await adminApi.updateProduct(product._id, { isActive: nextActive });
+      showToast(`${product.title} ${nextActive ? 'enabled' : 'disabled'}.`);
+      loadData(search);
+    } catch {
+      showToast('Could not update product status.', 'error');
     }
   };
 
@@ -221,6 +250,7 @@ export function AdminProductsPage() {
                   <th className="py-2.5 pr-3">Category / Subcategory</th>
                   <th className="py-2.5 pr-3">Price</th>
                   <th className="py-2.5 pr-3">Stock</th>
+                  <th className="py-2.5 pr-3">Sales / Status</th>
                   <th className="py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
@@ -280,6 +310,20 @@ export function AdminProductsPage() {
                           +5
                         </button>
                       </div>
+                    </td>
+                    <td className="py-3 pr-3">
+                      <p className="text-xs font-bold text-adkart-navy">{p.soldCount ?? 0} sold</p>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleActive(p)}
+                        className={`mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                          p.isActive !== false
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-slate-100 text-slate-600 border-slate-300'
+                        }`}
+                      >
+                        {p.isActive !== false ? 'Active' : 'Disabled'}
+                      </button>
                     </td>
                     <td className="py-3 text-right space-x-2 whitespace-nowrap">
                       <button
@@ -455,7 +499,59 @@ export function AdminProductsPage() {
                 />
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Net Weight (grams)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.weightGrams}
+                    onChange={(e) => setForm((p) => ({ ...p, weightGrams: e.target.value }))}
+                    placeholder="e.g. 50"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Tags (comma-separated)</label>
+                  <input
+                    value={form.tagsText}
+                    onChange={(e) => setForm((p) => ({ ...p, tagsText: e.target.value }))}
+                    placeholder="cadbury, dairy-milk, chocolates"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Ingredients</label>
+                  <textarea
+                    rows={2}
+                    value={form.ingredients}
+                    onChange={(e) => setForm((p) => ({ ...p, ingredients: e.target.value }))}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Allergens</label>
+                  <textarea
+                    rows={2}
+                    value={form.allergens}
+                    onChange={(e) => setForm((p) => ({ ...p, allergens: e.target.value }))}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </div>
+              </div>
+
               <div className="flex flex-wrap gap-4 text-xs font-semibold">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={form.isActive}
+                    onChange={(e) => setForm((p) => ({ ...p, isActive: e.target.checked }))}
+                  />
+                  Active in Store
+                </label>
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"

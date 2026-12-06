@@ -119,7 +119,11 @@ export function MegaMenu({ open, onClose, categories = [] }) {
                     {activeCategory.subcategories.map((sub) => (
                       <Link
                         key={sub.slug}
-                        to={`/products?category=${activeCategory.slug}&subcategory=${sub.slug}`}
+                        to={
+                          activeCategory.slug === 'chocolates' && sub.slug === 'dairy-milk'
+                            ? '/collections/cadbury-dairy-milk'
+                            : `/products?category=${activeCategory.slug}&subcategory=${sub.slug}`
+                        }
                         onClick={onClose}
                         className="group flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-adkart-orange hover:bg-orange-50/40 transition"
                       >

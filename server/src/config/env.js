@@ -21,7 +21,7 @@ export const env = {
   razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
   aiChatEnabled: process.env.AI_CHAT_ENABLED !== 'false',
   aiMaxHistory: Math.max(2, Math.min(30, Number(process.env.AI_MAX_HISTORY) || 12)),
   aiRequestTimeoutMs: Math.max(5000, Math.min(60000, Number(process.env.AI_REQUEST_TIMEOUT_MS) || 30000))

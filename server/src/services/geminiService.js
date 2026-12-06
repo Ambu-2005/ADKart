@@ -69,19 +69,39 @@ function isRetryableError(err) {
   return status === 429 || status >= 500 || msg.includes('429') || msg.includes('rate') || msg.includes('unavailable');
 }
 
+const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
+
+function isModelFailoverError(err) {
+  const status = Number(err?.status || err?.statusCode || 0);
+  const code = String(err?.code || '');
+  const msg = String(err?.message || '').toLowerCase();
+  return status === 404 || code === 'AI_TIMEOUT' || msg.includes('not_found') || msg.includes('no longer available');
+}
+
 async function callGeminiWithRetry(ai, payload, retries = 2) {
+  const candidates = [...new Set([payload.model || env.geminiModel, ...FALLBACK_MODELS])];
   let lastError = null;
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try {
-      return await withTimeout(ai.models.generateContent(payload), env.aiRequestTimeoutMs);
-    } catch (err) {
-      lastError = err;
-      if (attempt < retries && isRetryableError(err)) {
-        const waitMs = 350 * (attempt + 1);
-        await new Promise((r) => setTimeout(r, waitMs));
-        continue;
+
+  for (const modelName of candidates) {
+    const attemptTimeout = Math.min(env.aiRequestTimeoutMs, candidates.length > 1 ? 12000 : env.aiRequestTimeoutMs);
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        return await withTimeout(
+          ai.models.generateContent({ ...payload, model: modelName }),
+          attemptTimeout
+        );
+      } catch (err) {
+        lastError = err;
+        if (attempt < retries && isRetryableError(err)) {
+          const waitMs = 350 * (attempt + 1);
+          await new Promise((r) => setTimeout(r, waitMs));
+          continue;
+        }
+        break;
       }
-      throw err;
+    }
+    if (!isModelFailoverError(lastError)) {
+      throw lastError;
     }
   }
   throw lastError;

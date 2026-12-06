@@ -95,7 +95,7 @@ export const adminApi = {
 
 export const aiApi = {
   status: (language = 'en-IN') => apiClient.get('/ai/status', { params: { language } }).then((r) => r.data),
-  chat: (payload) => apiClient.post('/ai/chat', payload).then((r) => r.data),
+  chat: (payload) => apiClient.post('/ai/chat', payload, { timeout: 45000 }).then((r) => r.data),
   productSearch: (payload) => apiClient.post('/ai/product-search', payload).then((r) => r.data),
   recommendations: (payload) => apiClient.post('/ai/recommendations', payload).then((r) => r.data),
   compare: (payload) => apiClient.post('/ai/compare', payload).then((r) => r.data),

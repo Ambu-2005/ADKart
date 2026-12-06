@@ -1,0 +1,37 @@
+
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables - protect secrets
+.env*
+!.env.example
+client/.env*
+!client/.env.example
+server/.env*
+!server/.env.example
+
+# Build outputs
+dist/
+client/dist/
+server/dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Coverage
+coverage/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Server backups
+server/backups/
+
+# IDE
+.vscode/
+.idea/
